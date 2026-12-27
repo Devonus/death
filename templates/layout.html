@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{{ title }} — DEATH</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="author" content="{{ author }}">
+  <meta name="keywords" content="{{ keywords }}">
+  <link rel="canonical" href="{{ canonical }}">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ title }} — DEATH">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:site_name" content="DEATH">
+  <meta property="og:image" content="{{ og_image }}">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title }} — DEATH">
+  <meta name="twitter:description" content="{{ description }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+
+  <!-- Icons -->
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/assets/style.css">
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "DEATH",
+    "url": "{{ canonical }}",
+    "description": "{{ description }}",
+    "author": {
+      "@type": "Person",
+      "name": "{{ author }}"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="frame">
+    <header class="site-header">
+      <a href="/" class="brand" aria-label="DEATH home">
+        <span class="brand-name">DEATH</span>
+        <span class="brand-tag">Deploy Everything As Thin Hardware</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/why">Why</a>
+        <a href="/manifesto">Manifesto</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      {{ body }}
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-line">
+        <span>{{ author }}</span>
+        <span>{{ date }}</span>
+      </p>
+      <p class="footer-line">
+        <span>DEATH v0.1.0</span>
+        <span>compiled, not interpreted</span>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

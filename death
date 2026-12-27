@@ -1,0 +1,91 @@
+#!/bin/bash
+# death — the DEATH CLI
+set -e
+
+DEATH_DIR="$(cd "$(dirname "$0")" && pwd)"
+DEATHC="$DEATH_DIR/deathc"
+
+check_deps() {
+    local missing=()
+    command -v clang >/dev/null 2>&1 || missing+=("clang")
+    command -v llvm-config >/dev/null 2>&1 || missing+=("llvm (llvm-config)")
+    command -v pkg-config >/dev/null 2>&1 || missing+=("pkg-config")
+    pkg-config --exists libmicrohttpd 2>/dev/null || missing+=("libmicrohttpd")
+    if [ ${#missing[@]} -gt 0 ]; then
+        echo "DEATH: missing dependencies:" >&2
+        for m in "${missing[@]}"; do echo "  - $m" >&2; done
+        echo "" >&2
+        echo "macOS:  brew install llvm libmicrohttpd pkg-config" >&2
+        echo "Linux:  apt install llvm-dev libmicrohttpd-dev pkg-config clang" >&2
+        exit 1
+    fi
+}
+
+bootstrap() {
+    if [ ! -x "$DEATHC" ]; then
+        echo "DEATH: building compiler (first run)..."
+        check_deps
+        cd "$DEATH_DIR"
+        make deathc
+    fi
+}
+
+usage() {
+    cat <<USAGE
+DEATH — Deploy Everything As Thin Hardware
+
+Usage:
+  death site              Build the site binary (self-hosting / local dev)
+  death static            Build a static dist/ folder (Cloudflare Pages, Netlify, etc.)
+  death deploy            Build static and deploy to Cloudflare Pages
+  death dev               Build site binary and run it locally on :8080
+  death clean             Remove generated artifacts
+  death help              Show this message
+USAGE
+}
+
+case "${1:-help}" in
+    help|--help|-h)
+        usage
+        exit 0
+        ;;
+    clean)
+        cd "$DEATH_DIR"
+        make clean
+        exit 0
+        ;;
+esac
+
+bootstrap
+
+case "$1" in
+    site)
+        cd "$DEATH_DIR"
+        make site
+        ;;
+    static)
+        cd "$DEATH_DIR"
+        make dist
+        ;;
+    deploy)
+        cd "$DEATH_DIR"
+        if ! command -v wrangler >/dev/null 2>&1; then
+            echo "wrangler not found. Install it with: npm install -g wrangler" >&2
+            exit 1
+        fi
+        make deploy
+        ;;
+    dev)
+        cd "$DEATH_DIR"
+        make site
+        lsof -ti :8080 | xargs kill 2>/dev/null || true
+        ./site &
+        until lsof -i :8080 >/dev/null 2>&1; do sleep 0.1; done
+        echo "DEATH dev server running at http://localhost:8080"
+        ;;
+    *)
+        echo "Unknown command: $1" >&2
+        usage
+        exit 1
+        ;;
+esac

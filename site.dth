@@ -1,0 +1,6 @@
+embed "assets/style.css" as "/assets/style.css"
+
+page "content/home.md" at "/" template "templates/layout.html"
+page "content/why.md" at "/why" template "templates/layout.html"
+page "content/manifesto.md" at "/manifesto" template "templates/layout.html"
+page "content/404.md" at "/404" template "templates/404.html"
